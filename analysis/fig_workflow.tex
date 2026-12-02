@@ -1,0 +1,92 @@
+% Fig. 3: one global round of ZS-MTGC with a shared correction table (Section 5, Algorithm 2).
+% Compile: pdflatex fig_workflow.tex.  TikZ code drafted with Claude Opus 5.5 (Anthropic); checked by the authors.
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usepackage[helvet]{sfmath}
+\usetikzlibrary{arrows.meta,calc,shapes.symbols}
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{ink2}{HTML}{52606D}
+\definecolor{mute}{HTML}{A9B3BD}
+\definecolor{upc}{HTML}{0072B2}
+\definecolor{downc}{HTML}{7B8794}
+\definecolor{ours}{HTML}{D55E00}
+\definecolor{cloudfill}{HTML}{E4EFFA}
+\definecolor{cloudline}{HTML}{7FA6D3}
+\definecolor{lanecloud}{HTML}{EEF5FC}
+\definecolor{laneedge}{HTML}{F2F4F7}
+\definecolor{laneclient}{HTML}{F8F9FB}
+\definecolor{srvfill}{HTML}{EEF2F6}
+\definecolor{screen}{HTML}{D6E6F5}
+\definecolor{led}{HTML}{2E9D5B}
+\tikzset{
+  srv/.pic={
+    \draw[ink2, fill=srvfill, line width=0.5pt, rounded corners=1pt] (-0.22,-0.28) rectangle (0.22,0.28);
+    \foreach \y in {0.15,0,-0.15}{
+      \draw[ink2, line width=0.4pt, fill=white] (-0.16,\y-0.05) rectangle (0.16,\y+0.05);
+      \fill[led] (0.1,\y) circle (0.02);
+    }
+  },
+  phone/.pic={
+    \draw[ink2, fill=white, line width=0.5pt, rounded corners=1.4pt] (-0.12,-0.21) rectangle (0.12,0.21);
+    \fill[screen] (-0.085,-0.13) rectangle (0.085,0.16);
+    \fill[ink2] (0,-0.17) circle (0.018);
+  },
+  minicloud/.pic={
+    \node[cloud, cloud puffs=9, aspect=1.9, minimum width=0.55cm, minimum height=0.33cm, inner sep=0pt,
+          fill=cloudfill, draw=cloudline, line width=0.6pt] {};
+  },
+  box/.style={draw=ink2, fill=white, rounded corners=2pt, line width=0.55pt, align=center, inner sep=3pt, font=\footnotesize},
+  oursbox/.style={box, draw=ours, line width=0.8pt},
+  stepb/.style={circle, fill=ink, text=white, font=\bfseries\scriptsize, inner sep=0pt, minimum size=3.9mm},
+  arr/.style={-{Stealth[length=2mm,width=1.6mm]}, line width=0.7pt, draw=ink2},
+  up/.style={-{Stealth[length=2.2mm,width=1.8mm]}, line width=1.0pt, draw=upc},
+  down/.style={-{Stealth[length=2.2mm,width=1.8mm]}, line width=0.8pt, draw=downc},
+  note/.style={font=\scriptsize, text=ink2},
+}
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize, text=ink]
+% ---------------- lanes
+\fill[lanecloud]  (0,3.3)   rectangle (16.6,5.75);
+\fill[laneedge]   (0,1.35)  rectangle (16.6,3.2);
+\fill[laneclient] (0,-0.55) rectangle (16.6,1.25);
+\draw[mute, line width=0.4pt] (2.65,-0.55) -- (2.65,5.75);
+\pic at (0.38,4.75) {minicloud};
+\node[anchor=west, font=\small\bfseries] at (0.7,4.75) {Cloud};
+\node[note, anchor=west, align=left] at (0.2,4.1) {state: table\\ $\{G_k\}_{k=1}^{C}$};
+\pic at (0.38,2.55) {srv};
+\node[anchor=west, font=\small\bfseries] at (0.7,2.55) {Edge $j$};
+\node[note, anchor=west, align=left] at (0.2,1.9) {state: $G_j$, $\bar G$};
+\pic at (0.38,0.6) {phone};
+\node[anchor=west, font=\small\bfseries] at (0.7,0.6) {Clients};
+\node[note, anchor=west] at (0.2,0.0) {$i\in A_j^t$};
+% ---------------- edge lane: steps 1, 3, 4
+\node[oursbox, minimum width=2.4cm] (s1) at (4.45,2.25) {$y_j^t=\bar G-G_j$\\[1pt]{\scriptsize\color{ink2} zero-sum by construction}};
+\node[oursbox, minimum width=3.2cm] (s3) at (9.2,2.25) {$\Delta_j^t=\bar x_j^{E}-x^t$\\[1pt]$\hat g_j=-\Delta_j^t/\Gamma-y_j^t\;\;(=G_j^t)$};
+\node[oursbox, minimum width=2.7cm] (s4) at (12.8,2.25) {$q_j^t=\mathcal{C}(\hat g_j-G_j)$\\[1pt]$G_j\leftarrow G_j+q_j^t$};
+% ---------------- client lane: step 2
+\node[box, minimum width=4.4cm] (s2) at (5.75,0.33) {$E$ edge rounds of $K$ local steps:\\[1pt]$x_i\leftarrow x_i-\eta\,(g_i+z_i+y_j^t)$\\[1pt]the edge averages; $z_i$ updated};
+% ---------------- cloud lane: step 5 with the table
+\node[oursbox, minimum width=6.1cm, minimum height=2.0cm] (s5) at (12.35,4.5) {};
+\foreach \r/\lab/\yy in {1/{$G_1$}/5.22, 2/{$\vdots$}/4.86, 3/{$G_j$}/4.5, 4/{$\vdots$}/4.14, 5/{$G_C$}/3.78}{
+  \node[font=\scriptsize, minimum width=0.85cm, minimum height=0.36cm, inner sep=0pt, draw=mute, fill=white] (row\r) at (9.95,\yy) {\lab};
+}
+\node[minimum width=0.85cm, minimum height=0.36cm, inner sep=0pt, draw=ours, line width=0.9pt] at (9.95,4.5) {};
+\node[anchor=west, align=left, font=\footnotesize] at (10.7,4.5) {$G_j\leftarrow G_j+q_j^t$\\[2pt]$x^{t+1}=x^t-\Gamma\sum_j w_j^t\,(G_j+y_j^t)$\\[2pt]$\bar G=\frac{1}{C}\sum_k G_k$};
+% ---------------- step badges
+\foreach \n/\nd in {1/s1, 2/s2, 3/s3, 4/s4, 5/s5}{ \node[stepb] at (\nd.north west) {\n}; }
+% ---------------- flow
+\draw[arr] (s1.south) -- node[note, right, pos=0.45] {$x^t$, $y_j^t$} (s1.south |- s2.north);
+\draw[arr] (s2.east) -| node[note, right, pos=0.75] {$\bar x_j^{E}$} (s3.south);
+\draw[arr] (s3.east) -- (s4.west);
+\draw[up] (s4.north) -- node[note, right, pos=0.45, text=upc] {$q_j^t$ (compressed)} (s4.north |- s5.south);
+\draw[down] (15.0,3.5) -- (15.0,2.72) node[below, note, align=center] {next round:\\ back to \textbf{1}};
+\node[stepb, fill=downc] at (15.0,3.22) {6};
+\node[note, anchor=west] at (15.2,2.98) {$x^{t+1}$, $\bar G$};
+% ---------------- identical copies
+\draw[ours, line width=0.7pt, dash pattern=on 2.2pt off 1.5pt] ($(s4.north west)+(0.5,0)$) -- (row3.south east);
+\node[font=\scriptsize, text=ours, anchor=east] at (10.85,3.0) {identical copies};
+\end{tikzpicture}
+\end{document}

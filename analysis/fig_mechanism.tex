@@ -1,0 +1,92 @@
+% Fig. 2: common-mode mechanism diagram (Section 4). Compile: pdflatex fig_mechanism.tex
+% TikZ code drafted with Claude Opus 5.5 (Anthropic); checked by the authors.
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb}
+\usepackage[helvet]{sfmath}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{ink2}{HTML}{52606D}
+\definecolor{mute}{HTML}{A9B3BD}
+\definecolor{mtgc}{HTML}{0072B2}
+\definecolor{ours}{HTML}{D55E00}
+\definecolor{dev}{HTML}{E69F00}
+\definecolor{devtext}{HTML}{9A5B00}
+\definecolor{panel}{HTML}{F7F9FB}
+\tikzset{
+  arr/.style={-{Stealth[length=2.1mm,width=1.6mm]}},
+  zs/.style={arr, draw=ours, line width=1.0pt},
+  mt/.style={arr, draw=mtgc, line width=0.9pt, dash pattern=on 3.2pt off 1.8pt},
+  cmode/.style={arr, draw=dev, line width=2.0pt},
+  dot/.style={circle, fill=#1, inner sep=0pt, minimum size=1.9mm},
+  frame/.style={draw=mute, fill=panel, rounded corners=2pt, line width=0.5pt},
+  sumnode/.style={circle, draw=ink2, fill=white, line width=0.6pt, minimum size=5mm, inner sep=0pt},
+  delay/.style={draw=ink2, fill=white, line width=0.6pt, rounded corners=1pt, minimum width=7mm, minimum height=4.6mm, inner sep=1pt},
+}
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize, text=ink]
+% =============== panel a: geometry of one round
+\draw[frame] (-3.65,-2.4) rectangle (3.65,3.0);
+\node[font=\small\bfseries, anchor=west] at (-3.5,2.65) {a};
+\node[font=\small, anchor=west] at (-3.1,2.65) {One round: $y_j^{t+1}=(\bar G_u^t-G_j^t)+e^t$};
+\coordinate (G1) at (-2.5,0.2);
+\coordinate (G2) at (1.3,2.05);
+\coordinate (G3) at (1.0,-0.95);
+\coordinate (Gu) at (-0.0667,0.4333);
+\coordinate (D)  at (0.4833,1.5833);
+\foreach \g in {G1,G2,G3}{
+  \draw[mt, shorten <=1.3pt, shorten >=1.8pt] (\g) -- (D);
+  \draw[zs, shorten <=1.3pt, shorten >=1.8pt] (\g) -- (Gu);
+}
+\draw[cmode, shorten <=1.0pt, shorten >=2.0pt] (Gu) -- (D);
+\node[dot=ink2] at (G1) {}; \node[dot=ink2] at (G2) {}; \node[dot=ink2] at (G3) {};
+\node[dot=ours] at (Gu) {}; \node[dot=mtgc] at (D) {};
+\node[anchor=east] at ($(G1)+(-0.08,0)$) {$G_1^t$};
+\node[anchor=south west] at ($(G2)+(0.04,0.03)$) {$G_2^t$};
+\node[anchor=north] at ($(G3)+(0,-0.08)$) {$G_3^t$};
+\node[anchor=north east, text=ours] at ($(Gu)+(-0.04,-0.08)$) {$\bar G_u^t$};
+\node[anchor=south east, text=mtgc] at ($(D)+(-0.05,0.06)$) {$D^t$};
+\node[text=devtext, font=\small] at (-0.12,1.15) {$e^t$};
+% legend of panel a
+\draw[zs] (-3.45,-1.35) -- (-2.85,-1.35);   \node[anchor=west] at (-2.78,-1.35) {zero-sum part $\bar G_u^t-G_j^t$};
+\draw[mt] (-3.45,-1.75) -- (-2.85,-1.75);   \node[anchor=west] at (-2.78,-1.75) {MTGC: $y_j^{t+1}=D^t-G_j^t$};
+\draw[cmode] (-3.45,-2.15) -- (-2.85,-2.15); \node[anchor=west] at (-2.78,-2.15) {common mode $e^t$, the same for every edge};
+% =============== panel b: feedback across rounds
+\draw[frame] (3.95,-2.4) rectangle (11.55,3.0);
+\node[font=\small\bfseries, anchor=west] at (4.1,2.65) {b};
+\node[font=\small, anchor=west] at (4.5,2.65) {Across rounds: how the error $e^t$ evolves};
+% --- MTGC row
+\def\ya{1.78}
+\node[font=\small\bfseries, text=mtgc, anchor=west] at (4.15,\ya) {MTGC};
+\node[text=devtext, font=\small] (ea) at (5.55,\ya) {$\varepsilon^t$};
+\node[sumnode] (sa) at (6.55,\ya) {$+$};
+\node[font=\small] (oa) at (8.0,\ya) {$e^t$};
+\draw[arr, draw=ink2, line width=0.7pt] (ea) -- (sa);
+\draw[arr, draw=ink2, line width=0.7pt] (sa) -- (oa);
+\node[delay] (da) at (7.27,\ya-0.78) {$z^{-1}$};
+\draw[arr, draw=mtgc, line width=0.9pt] (oa.south) |- (da.east);
+\draw[arr, draw=mtgc, line width=0.9pt] (da.west) -| (sa.south);
+\node[font=\scriptsize, text=mtgc, anchor=north] at (7.27,\ya-1.03) {fed back via every $y_j^{t+1}$};
+\node[anchor=west, text=mtgc] at (8.55,\ya+0.12) {$e^t=\sum_{s=0}^{t}\varepsilon^s$};
+\node[anchor=west, text=ink2] at (8.55,\ya-0.38) {accumulates};
+% --- Ours row
+\def\yb{-0.2}
+\node[font=\small\bfseries, text=ours, anchor=west] at (4.15,\yb) {Ours};
+\node[text=devtext, font=\small] (eb) at (5.55,\yb) {$\varepsilon^t$};
+\node[sumnode] (sb) at (6.55,\yb) {$+$};
+\node[font=\small] (ob) at (8.0,\yb) {$e^t$};
+\draw[arr, draw=ink2, line width=0.7pt] (eb) -- (sb);
+\draw[arr, draw=ink2, line width=0.7pt] (sb) -- (ob);
+\node[delay, draw=mute, text=mute] (db) at (7.27,\yb-0.78) {$z^{-1}$};
+\draw[draw=mute, line width=0.7pt, dash pattern=on 2pt off 1.5pt] (ob.south) |- (db.east);
+\draw[draw=mute, line width=0.7pt, dash pattern=on 2pt off 1.5pt] (db.west) -| (sb.south);
+\node[text=ours, font=\large\bfseries] at (8.0,\yb-0.78) {$\times$};
+\node[font=\scriptsize, text=ours, anchor=north] at (7.27,\yb-1.03) {no feedback: $y_j^{t+1}=\bar G_u^t-G_j^t$};
+\node[anchor=west, text=ours] at (8.55,\yb+0.12) {$e^t=\varepsilon^t$};
+\node[anchor=west, text=ink2] at (8.55,\yb-0.38) {paid once};
+% --- definition of the input
+\node[anchor=north west, text=ink2, font=\scriptsize, align=left] at (4.15,-1.62) {$\varepsilon^t=\langle w^t-u,\,h^t-h^{t-1}\rangle$: imbalance of the weights $w^t$ times\\ the change of the edge-specific gradients $h_j^t=G_j^t-\bar G_u^t$};
+\end{tikzpicture}
+\end{document}

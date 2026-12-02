@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# generated at run time: datasets, partitions, initial models, results, logs
+Data/
+Output/
+results*/
+probe_supp/
+probe.json
+logs/
+locks/
+*.out
+
+# generated tables and figures
+grid_tables.csv
+supp_tables.csv
+supp_tables.md
+*.pdf
+*.aux
+*.log
